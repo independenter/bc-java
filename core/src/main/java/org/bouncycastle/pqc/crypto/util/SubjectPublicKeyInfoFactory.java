@@ -161,14 +161,16 @@ public class SubjectPublicKeyInfoFactory
             MayoPublicKeyParameters params = (MayoPublicKeyParameters)publicKey;
             byte[] encoding = params.getEncoded();
             AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.mayoOidLookup(params.getParameters()));
-            return new SubjectPublicKeyInfo(algorithmIdentifier, new DEROctetString(encoding));
+            // the key itself is the BIT STRING, the form oqs-provider writes under the OQS identifiers
+            return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
         }
         else if (publicKey instanceof SnovaPublicKeyParameters)
         {
             SnovaPublicKeyParameters params = (SnovaPublicKeyParameters)publicKey;
             byte[] encoding = params.getEncoded();
             AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.snovaOidLookup(params.getParameters()));
-            return new SubjectPublicKeyInfo(algorithmIdentifier, new DEROctetString(encoding));
+            // for every set the key itself is the BIT STRING, the form oqs-provider writes
+            return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
         }
         else if (publicKey instanceof NTRUPlusPublicKeyParameters)
         {
@@ -217,7 +219,8 @@ public class SubjectPublicKeyInfoFactory
             SQIsignPublicKeyParameters params = (SQIsignPublicKeyParameters)publicKey;
             byte[] encoding = params.getEncoded();
             AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.sqisignOidLookup(params.getParameters()));
-            return new SubjectPublicKeyInfo(algorithmIdentifier, new DEROctetString(encoding));
+            // the key itself is the BIT STRING, the form oqs-provider writes under the same identifiers
+            return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
         }
         else if (publicKey instanceof HAETAEPublicKeyParameters)
         {

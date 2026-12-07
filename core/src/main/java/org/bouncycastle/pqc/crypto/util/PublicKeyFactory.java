@@ -3,6 +3,7 @@ package org.bouncycastle.pqc.crypto.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import org.bouncycastle.asn1.ASN1BitString;
@@ -15,6 +16,7 @@ import org.bouncycastle.asn1.bc.BCObjectIdentifiers;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.crypto.params.AsymmetricKeyParameter;
+import org.bouncycastle.internal.asn1.bc.LegacyRoundOids;
 import org.bouncycastle.pqc.crypto.mqom.MQOMParameters;
 import org.bouncycastle.pqc.crypto.mqom.MQOMPublicKeyParameters;
 import org.bouncycastle.pqc.crypto.sdith.SDitHParameters;
@@ -169,55 +171,29 @@ public class PublicKeyFactory
         converters.put(BCObjectIdentifiers.hqc256, new HQCConverter());
 
 
-        converters.put(BCObjectIdentifiers.mayo1, new MayoConverter());
-        converters.put(BCObjectIdentifiers.mayo2, new MayoConverter());
-        converters.put(BCObjectIdentifiers.mayo3, new MayoConverter());
-        converters.put(BCObjectIdentifiers.mayo5, new MayoConverter());
+        converters.put(BCObjectIdentifiers.mayo_1_r3, new MayoConverter());
+        converters.put(BCObjectIdentifiers.mayo_2_r3, new MayoConverter());
+        converters.put(BCObjectIdentifiers.mayo_3_r3, new MayoConverter());
+        converters.put(BCObjectIdentifiers.mayo_5_r3, new MayoConverter());
 
-        converters.put(BCObjectIdentifiers.snova_24_5_4_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_4_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_4_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_4_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_5_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_5_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_5_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_24_5_5_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_25_8_3_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_25_8_3_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_25_8_3_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_25_8_3_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_29_6_5_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_29_6_5_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_29_6_5_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_29_6_5_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_8_4_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_8_4_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_8_4_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_8_4_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_17_2_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_17_2_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_17_2_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_37_17_2_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_49_11_3_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_49_11_3_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_49_11_3_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_49_11_3_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_56_25_2_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_56_25_2_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_56_25_2_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_56_25_2_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_60_10_4_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_60_10_4_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_60_10_4_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_60_10_4_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_66_15_3_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_66_15_3_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_66_15_3_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_66_15_3_shake_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_75_33_2_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_75_33_2_ssk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_75_33_2_shake_esk, new SnovaConverter());
-        converters.put(BCObjectIdentifiers.snova_75_33_2_shake_ssk, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_K, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_B, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_S, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_K, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_B, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_S, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_K, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_B, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_S, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_K_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_B_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_I_S_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_K_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_B_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_III_S_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_K_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_B_aes, new SnovaConverter());
+        converters.put(BCObjectIdentifiers.snova_V_S_aes, new SnovaConverter());
 
         converters.put(BCObjectIdentifiers.ntruplus768, new NTRUPlusConverter());
         converters.put(BCObjectIdentifiers.ntruplus864, new NTRUPlusConverter());
@@ -263,9 +239,9 @@ public class PublicKeyFactory
         converters.put(BCObjectIdentifiers.qruov5q31L10v1120m120, new QRUOVConverter());
         converters.put(BCObjectIdentifiers.qruov5q7L10v1490m190, new QRUOVConverter());
 
-        converters.put(BCObjectIdentifiers.sqisign_lvl1, new SQIsignConverter());
-        converters.put(BCObjectIdentifiers.sqisign_lvl3, new SQIsignConverter());
-        converters.put(BCObjectIdentifiers.sqisign_lvl5, new SQIsignConverter());
+        converters.put(BCObjectIdentifiers.sqisign_lvl1_r3, new SQIsignConverter());
+        converters.put(BCObjectIdentifiers.sqisign_lvl3_r3, new SQIsignConverter());
+        converters.put(BCObjectIdentifiers.sqisign_lvl5_r3, new SQIsignConverter());
 
         converters.put(BCObjectIdentifiers.haetae2, new HaetaeConverter());
         converters.put(BCObjectIdentifiers.haetae3, new HaetaeConverter());
@@ -333,6 +309,17 @@ public class PublicKeyFactory
         converters.put(BCObjectIdentifiers.sdith_threshold_cat1_p251, new SDitHConverter());
         converters.put(BCObjectIdentifiers.sdith_threshold_cat3_p251, new SDitHConverter());
         converters.put(BCObjectIdentifiers.sdith_threshold_cat5_p251, new SDitHConverter());
+
+        // keys from 1.81 to 1.87 name their parameter set by a legacy OID: read it as the current one
+        for (Iterator it = LegacyRoundOids.legacyOids(); it.hasNext();)
+        {
+            ASN1ObjectIdentifier legacy = (ASN1ObjectIdentifier)it.next();
+            Object converter = converters.get(LegacyRoundOids.getCurrent(legacy));
+            if (converter != null)
+            {
+                converters.put(legacy, converter);
+            }
+        }
     }
 
     /**
@@ -492,23 +479,32 @@ public class PublicKeyFactory
         AsymmetricKeyParameter getPublicKeyParameters(SubjectPublicKeyInfo keyInfo, Object defaultParams)
             throws IOException
         {
-            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
-            ASN1OctetString data = Utils.parseOctetData(keyEnc);
-
-            if (data != null)
-            {
-                return getNtruPublicKeyParameters(keyInfo, data.getOctets());
-            }
-
-            return getNtruPublicKeyParameters(keyInfo, keyEnc);
-        }
-
-        private NTRUPublicKeyParameters getNtruPublicKeyParameters(SubjectPublicKeyInfo keyInfo, byte[] keyEnc)
-        {
-
             NTRUParameters ntruParams = Utils.ntruParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
+            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
 
-            return new NTRUPublicKeyParameters(ntruParams, keyEnc);
+            // the raw key, as written, is tried first: its leading bytes can read as an OCTET STRING header
+            // covering the rest, so only a length other than the raw key's says the key is wrapped
+            try
+            {
+                return new NTRUPublicKeyParameters(ntruParams, keyEnc);
+            }
+            catch (IllegalArgumentException e)
+            {
+                ASN1Primitive obj;
+                try
+                {
+                    obj = ASN1Primitive.fromByteArray(keyEnc);
+                }
+                catch (IOException ex)
+                {
+                    throw e;
+                }
+                if (!(obj instanceof ASN1OctetString))
+                {
+                    throw e;
+                }
+                return new NTRUPublicKeyParameters(ntruParams, ASN1OctetString.getInstance(obj).getOctets());
+            }
         }
     }
 
@@ -569,28 +565,36 @@ public class PublicKeyFactory
 
         static DilithiumPublicKeyParameters getPublicKeyParams(DilithiumParameters dilithiumParams, ASN1BitString publicKeyData)
         {
+            byte[] keyEnc = publicKeyData.getOctets();
+
+            // the raw key, as written, is tried first: its leading bytes can read as a DER header covering the
+            // rest, so only a length other than the raw key's says the key is wrapped
             try
             {
-                ASN1Primitive obj = ASN1Primitive.fromByteArray(publicKeyData.getOctets());
+                return new DilithiumPublicKeyParameters(dilithiumParams, keyEnc);
+            }
+            catch (IllegalArgumentException e)
+            {
+                ASN1Primitive obj;
+                try
+                {
+                    obj = ASN1Primitive.fromByteArray(keyEnc);
+                }
+                catch (IOException ex)
+                {
+                    throw e;
+                }
+
                 if (obj instanceof ASN1Sequence)
                 {
                     ASN1Sequence keySeq = ASN1Sequence.getInstance(obj);
 
-                    return new DilithiumPublicKeyParameters(dilithiumParams,
+                    return new DilithiumPublicKeyParameters(dilithiumParams, Arrays.concatenate(
                         ASN1OctetString.getInstance(keySeq.getObjectAt(0)).getOctets(),
-                        ASN1OctetString.getInstance(keySeq.getObjectAt(1)).getOctets());
+                        ASN1OctetString.getInstance(keySeq.getObjectAt(1)).getOctets()));
                 }
-                else
-                {
-                    byte[] encKey = ASN1OctetString.getInstance(obj).getOctets();
 
-                    return new DilithiumPublicKeyParameters(dilithiumParams, encKey);
-                }
-            }
-            catch (Exception e)
-            {
-                // we're a raw encoding
-                return new DilithiumPublicKeyParameters(dilithiumParams, publicKeyData.getOctets());
+                return new DilithiumPublicKeyParameters(dilithiumParams, ASN1OctetString.getInstance(obj).getOctets());
             }
         }
     }
@@ -601,21 +605,31 @@ public class PublicKeyFactory
         AsymmetricKeyParameter getPublicKeyParameters(SubjectPublicKeyInfo keyInfo, Object defaultParams)
             throws IOException
         {
+            BIKEParameters bikeParams = Utils.bikeParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
+            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
+
+            // the raw key, as written, is tried first: its leading bytes can read as an OCTET STRING header
+            // covering the rest, so only a length other than the raw key's says the key is wrapped
             try
             {
-                byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePublicKey()).getOctets();
-
-                BIKEParameters bikeParams = Utils.bikeParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
-
                 return new BIKEPublicKeyParameters(bikeParams, keyEnc);
             }
-            catch (Exception e)
+            catch (IllegalArgumentException e)
             {
-                byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
-
-                BIKEParameters bikeParams = Utils.bikeParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
-
-                return new BIKEPublicKeyParameters(bikeParams, keyEnc);
+                ASN1Primitive obj;
+                try
+                {
+                    obj = ASN1Primitive.fromByteArray(keyEnc);
+                }
+                catch (IOException ex)
+                {
+                    throw e;
+                }
+                if (!(obj instanceof ASN1OctetString))
+                {
+                    throw e;
+                }
+                return new BIKEPublicKeyParameters(bikeParams, ASN1OctetString.getInstance(obj).getOctets());
             }
         }
     }
@@ -652,7 +666,8 @@ public class PublicKeyFactory
         AsymmetricKeyParameter getPublicKeyParameters(SubjectPublicKeyInfo keyInfo, Object defaultParams)
             throws IOException
         {
-            byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePublicKey()).getOctets();
+            // the key itself is the BIT STRING, the form oqs-provider writes under the OQS identifiers
+            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
 
             MayoParameters mayoParams = Utils.mayoParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
 
@@ -666,7 +681,8 @@ public class PublicKeyFactory
         AsymmetricKeyParameter getPublicKeyParameters(SubjectPublicKeyInfo keyInfo, Object defaultParams)
             throws IOException
         {
-            byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePublicKey()).getOctets();
+            // for every set the key itself is the BIT STRING, the form oqs-provider writes
+            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
 
             SnovaParameters snovaParams = Utils.snovaParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
 
@@ -680,7 +696,8 @@ public class PublicKeyFactory
         AsymmetricKeyParameter getPublicKeyParameters(SubjectPublicKeyInfo keyInfo, Object defaultParams)
             throws IOException
         {
-            byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePublicKey()).getOctets();
+            // the key itself is the BIT STRING, the form oqs-provider writes under the same identifiers
+            byte[] keyEnc = keyInfo.getPublicKeyData().getOctets();
 
             SQIsignParameters sqisignParams = Utils.sqisignParamsLookup(keyInfo.getAlgorithm().getAlgorithm());
 

@@ -23,6 +23,7 @@ import org.bouncycastle.crypto.CryptoServiceProperties;
 import org.bouncycastle.crypto.CryptoServicePurpose;
 import org.bouncycastle.crypto.CryptoServicesRegistrar;
 import org.bouncycastle.asn1.iana.IANAObjectIdentifiers;
+import org.bouncycastle.internal.asn1.bc.LegacyRoundOids;
 import org.bouncycastle.internal.asn1.isara.IsaraObjectIdentifiers;
 import org.bouncycastle.jcajce.provider.asymmetric.lms.LMSKeyFactorySpi;
 import org.bouncycastle.jcajce.provider.config.ConfigurableProvider;
@@ -42,6 +43,9 @@ import org.bouncycastle.pqc.jcajce.provider.hqc.HQCKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.mayo.MayoKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.newhope.NHKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.ntru.NTRUKeyFactorySpi;
+import org.bouncycastle.pqc.jcajce.provider.ntruprime.NTRULPRimeKeyFactorySpi;
+import org.bouncycastle.pqc.jcajce.provider.ntruprime.SNTRUPrimeKeyFactorySpi;
+import org.bouncycastle.pqc.jcajce.provider.ntruplus.NTRUPlusKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.mqom.MQOMKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.sdith.SDitHKeyFactorySpi;
 import org.bouncycastle.pqc.jcajce.provider.snova.SnovaKeyFactorySpi;
@@ -82,7 +86,7 @@ public final class BouncyCastleProvider extends Provider
 {
     private static final Logger LOG = Logger.getLogger(BouncyCastleProvider.class.getName());
 
-    private static String info = "BouncyCastle Security Provider v1.87-SNAPSHOT";
+    private static String info = "BouncyCastle Security Provider v1.88-SNAPSHOT";
 
     public static final String PROVIDER_NAME = "BC";
 
@@ -187,7 +191,7 @@ public final class BouncyCastleProvider extends Provider
      */
     public BouncyCastleProvider()
     {
-        super(PROVIDER_NAME, 1.8699, info);
+        super(PROVIDER_NAME, 1.8799, info);
 
         AccessController.doPrivileged(new PrivilegedAction()
         {
@@ -406,51 +410,29 @@ public final class BouncyCastleProvider extends Provider
         addKeyInfoConverter(BCObjectIdentifiers.ntruhps4096821, new NTRUKeyFactorySpi());
         addKeyInfoConverter(BCObjectIdentifiers.ntruhrss701, new NTRUKeyFactorySpi());
 
-        addKeyInfoConverter(BCObjectIdentifiers.mayo1, new MayoKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.mayo2, new MayoKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.mayo3, new MayoKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.mayo5, new MayoKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.mayo_1_r3, new MayoKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.mayo_2_r3, new MayoKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.mayo_3_r3, new MayoKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.mayo_5_r3, new MayoKeyFactorySpi());
 
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_4_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_4_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_4_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_4_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_5_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_5_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_5_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_24_5_5_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_25_8_3_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_25_8_3_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_25_8_3_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_25_8_3_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_8_4_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_8_4_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_8_4_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_8_4_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_17_2_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_17_2_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_17_2_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_37_17_2_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_49_11_3_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_49_11_3_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_49_11_3_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_49_11_3_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_56_25_2_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_56_25_2_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_56_25_2_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_56_25_2_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_60_10_4_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_60_10_4_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_60_10_4_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_60_10_4_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_66_15_3_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_66_15_3_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_66_15_3_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_66_15_3_shake_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_75_33_2_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_75_33_2_esk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_75_33_2_shake_ssk, new SnovaKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.snova_75_33_2_shake_esk, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_K, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_B, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_S, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_K, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_B, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_S, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_K, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_B, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_S, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_K_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_B_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_I_S_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_K_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_B_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_III_S_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_K_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_B_aes, new SnovaKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.snova_V_S_aes, new SnovaKeyFactorySpi());
 
         addKeyInfoConverter(BCObjectIdentifiers.sdith_hypercube_cat1_gf256, new SDitHKeyFactorySpi());
         addKeyInfoConverter(BCObjectIdentifiers.sdith_hypercube_cat3_gf256, new SDitHKeyFactorySpi());
@@ -545,9 +527,9 @@ public final class BouncyCastleProvider extends Provider
         addKeyInfoConverter(BCObjectIdentifiers.mqom2_cat5_gf256_short_r3,  new MQOMKeyFactorySpi());
         addKeyInfoConverter(BCObjectIdentifiers.mqom2_cat5_gf256_short_r5,  new MQOMKeyFactorySpi());
 
-        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl1, new SQIsignKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl3, new SQIsignKeyFactorySpi());
-        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl5, new SQIsignKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl1_r3, new SQIsignKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl3_r3, new SQIsignKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sqisign_lvl5_r3, new SQIsignKeyFactorySpi());
 
 
         addKeyInfoConverter(BCObjectIdentifiers.aimer_128f, new AIMerKeyFactorySpi());
@@ -560,6 +542,21 @@ public final class BouncyCastleProvider extends Provider
         addKeyInfoConverter(BCObjectIdentifiers.smaugt_mode3, new SmaugTKeyFactorySpi());
         addKeyInfoConverter(BCObjectIdentifiers.smaugt_mode5, new SmaugTKeyFactorySpi());
         addKeyInfoConverter(BCObjectIdentifiers.smaugt_modet, new SmaugTKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr653, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr761, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr857, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr953, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr1013, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntrulpr1277, new NTRULPRimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup653, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup761, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup857, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup953, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup1013, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.sntrup1277, new SNTRUPrimeKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntruplus768, new NTRUPlusKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntruplus864, new NTRUPlusKeyFactorySpi());
+        addKeyInfoConverter(BCObjectIdentifiers.ntruplus1152, new NTRUPlusKeyFactorySpi());
     }
 
     public void setParameter(String parameterName, Object parameter)
@@ -641,7 +638,8 @@ public final class BouncyCastleProvider extends Provider
     {
         synchronized (keyInfoConverters)
         {
-            return (AsymmetricKeyInfoConverter)keyInfoConverters.get(algorithm);
+            // keys from 1.81 to 1.87 may name their parameter set by a legacy OID
+            return (AsymmetricKeyInfoConverter)keyInfoConverters.get(LegacyRoundOids.normalise(algorithm));
         }
     }
 

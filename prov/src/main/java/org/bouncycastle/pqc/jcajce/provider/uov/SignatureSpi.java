@@ -11,6 +11,7 @@ import java.security.spec.AlgorithmParameterSpec;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.params.ParametersWithRandom;
+import org.bouncycastle.jcajce.provider.asymmetric.util.BaseInitRandomSignature;
 import org.bouncycastle.jcajce.provider.util.SecurityExceptions;
 import org.bouncycastle.pqc.crypto.uov.UOVParameters;
 import org.bouncycastle.pqc.crypto.uov.UOVSigner;
@@ -23,12 +24,12 @@ import org.bouncycastle.util.Strings;
  * accepts whatever variant the supplied key carries.
  */
 public class SignatureSpi
-    extends java.security.Signature
+    extends BaseInitRandomSignature
 {
     private final ByteArrayOutputStream bOut;
     private final UOVSigner signer;
     private final UOVParameters parameters;
-    private SecureRandom random;
+    private boolean initialised;
 
     protected SignatureSpi(UOVSigner signer)
     {
@@ -49,7 +50,8 @@ public class SignatureSpi
     protected void engineInitVerify(PublicKey publicKey)
             throws InvalidKeyException
     {
-        bOut.reset();
+        // as in signInit
+        uninitialise();
 
         if (!(publicKey instanceof BCUOVPublicKey))
         {
@@ -72,19 +74,14 @@ public class SignatureSpi
             }
         }
         signer.init(false, key.getKeyParams());
+        initialised = true;
     }
 
-    protected void engineInitSign(PrivateKey privateKey, SecureRandom random)
+    protected void signInit(PrivateKey privateKey, SecureRandom random)
             throws InvalidKeyException
     {
-        this.random = random;
-        engineInitSign(privateKey);
-    }
-
-    protected void engineInitSign(PrivateKey privateKey)
-            throws InvalidKeyException
-    {
-        bOut.reset();
+        // Signature records an init only once it succeeds, so a refused one must not leave the old key usable
+        uninitialise();
 
         if (!(privateKey instanceof BCUOVPrivateKey))
         {
@@ -105,23 +102,42 @@ public class SignatureSpi
             param = new ParametersWithRandom(param, random);
         }
         signer.init(true, param);
+        initialised = true;
+    }
+
+    private void uninitialise()
+    {
+        initialised = false;
+        bOut.reset();
+    }
+
+    private void checkInitialised()
+        throws SignatureException
+    {
+        if (!initialised)
+        {
+            throw new SignatureException("UOV signature not initialised");
+        }
     }
 
     protected void engineUpdate(byte b)
             throws SignatureException
     {
+        checkInitialised();
         bOut.write(b);
     }
 
     protected void engineUpdate(byte[] bytes, int off, int len)
             throws SignatureException
     {
+        checkInitialised();
         bOut.write(bytes, off, len);
     }
 
     protected byte[] engineSign()
             throws SignatureException
     {
+        checkInitialised();
         try
         {
             byte[] sig = signer.generateSignature(bOut.toByteArray());
@@ -140,6 +156,7 @@ public class SignatureSpi
     protected boolean engineVerify(byte[] sigBytes)
             throws SignatureException
     {
+        checkInitialised();
         try
         {
             return signer.verifySignature(bOut.toByteArray(), sigBytes);

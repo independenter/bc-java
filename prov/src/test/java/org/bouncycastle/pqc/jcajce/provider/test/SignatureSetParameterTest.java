@@ -56,7 +56,7 @@ public class SignatureSetParameterTest
             { "LMS", "LMS" },
             { "FALCON-512", "FALCON-512" },
             { "MAYO-1", "MAYO-1" },
-            { "SNOVA_24_5_4_SSK", "SNOVA_24_5_4_SSK" },
+            { "SNOVA_I_S", "SNOVA_I_S" },
             { "sqisign_lvl1", "sqisign_lvl1" },
             { "UOV-IS", "UOV-IS" },
             { "QRUOV1Q127L3V156M54", "QRUOV1Q127L3V156M54" },
@@ -214,6 +214,45 @@ public class SignatureSetParameterTest
             catch (Exception e)
             {
                 failures.add(algorithm + ": getParameters threw " + e.getClass().getName());
+            }
+        }
+
+        assertTrue("only " + count + " signature services found", count >= MINIMUM_SIGNATURE_SERVICES);
+        assertEquals(failures.toString(), 0, failures.size());
+    }
+
+    /**
+     * The deprecated getParameter(String) has to name itself when it is refused: most of these SPIs had
+     * copied engineSetParameter's refusal into engineGetParameter, message and all, so getParameter threw
+     * "engineSetParameter unsupported". Every registered service is asked, as in the sweep above.
+     */
+    public void testAllRegisteredSignatureServicesGetParameter()
+        throws Exception
+    {
+        Provider prov = Security.getProvider(BouncyCastlePQCProvider.PROVIDER_NAME);
+
+        List failures = new ArrayList();
+        int count = 0;
+
+        for (Iterator it = new TreeSet(getSignatureAlgorithms(prov)).iterator(); it.hasNext();)
+        {
+            String algorithm = (String)it.next();
+
+            count++;
+
+            Signature sig = Signature.getInstance(algorithm, prov);
+
+            try
+            {
+                sig.getParameter("any");
+            }
+            catch (RuntimeException e)
+            {
+                if (e.getMessage() != null && e.getMessage().indexOf("engineSetParameter") >= 0)
+                {
+                    failures.add(algorithm + " (" + prov.getService("Signature", algorithm).getClassName()
+                        + "): getParameter threw \"" + e.getMessage() + "\"");
+                }
             }
         }
 

@@ -50,18 +50,12 @@ public class HashSignatureSpi
     protected void verifyInit(PublicKey publicKey)
         throws InvalidKeyException
     {
-        if (publicKey instanceof BCMLDSAPublicKey)
-        {
-            BCMLDSAPublicKey key = (BCMLDSAPublicKey)publicKey;
+        // a key from another provider, such as the JDK's own, is converted from its X.509 encoding.
+        BCMLDSAPublicKey key = Utils.toBCPublicKey(publicKey);
 
-            this.keyParams = key.getKeyParams();
+        this.keyParams = key.getKeyParams();
 
-            checkKeyParameters(parameters, key.getKeyParams().getParameters());
-        }
-        else
-        {
-            throw new InvalidKeyException("unknown public key passed to ML-DSA");
-        }
+        checkKeyParameters(parameters, key.getKeyParams().getParameters());
     }
 
     /**
@@ -98,18 +92,13 @@ public class HashSignatureSpi
         throws InvalidKeyException
     {
         this.appRandom = random;
-        if (privateKey instanceof BCMLDSAPrivateKey)
-        {
-            BCMLDSAPrivateKey key = (BCMLDSAPrivateKey)privateKey;
 
-            this.keyParams = key.getKeyParams();
+        // a key from another provider, such as the JDK's own, is converted from its PKCS#8 encoding.
+        BCMLDSAPrivateKey key = Utils.toBCPrivateKey(privateKey);
 
-            checkKeyParameters(parameters, key.getKeyParams().getParameters());
-        }
-        else
-        {
-            throw new InvalidKeyException("unknown private key passed to ML-DSA");
-        }
+        this.keyParams = key.getKeyParams();
+
+        checkKeyParameters(parameters, key.getKeyParams().getParameters());
     }
 
     @Override
@@ -129,6 +118,7 @@ public class HashSignatureSpi
     protected byte[] engineSign()
         throws SignatureException
     {
+        checkInitialised();
         try
         {
             return signer.generateSignature();
@@ -142,6 +132,7 @@ public class HashSignatureSpi
     protected boolean engineVerify(byte[] sigBytes)
         throws SignatureException
     {
+        checkInitialised();
         return signer.verifySignature(sigBytes);
     }
 
@@ -225,6 +216,7 @@ public class HashSignatureSpi
         protected byte[] engineSign()
             throws SignatureException
         {
+            checkInitialised();
             byte[] hash = bOut.toByteArray();
             bOut.reset();
             try
@@ -245,6 +237,7 @@ public class HashSignatureSpi
         protected boolean engineVerify(byte[] sigBytes)
             throws SignatureException
         {
+            checkInitialised();
             byte[] hash = bOut.toByteArray();
             bOut.reset();
             try

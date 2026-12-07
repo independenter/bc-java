@@ -13,6 +13,7 @@ import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.Security;
 import java.security.Signature;
+import java.security.SignatureException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
@@ -215,8 +216,9 @@ public class UOVTest
     }
 
     /**
-     * initSign / initVerify start a new message even when they refuse the key: bytes passed to update()
-     * before the refused call must not reach the signature the object goes on to make or check.
+     * initSign / initVerify start a new message even when they refuse the key, and leave the object unusable until
+     * an init succeeds: java.security.Signature records an init only once it has succeeded, so update(), sign() and
+     * verify() reach the SPI, which must refuse them rather than go on under the earlier key or message.
      */
     public void testRefusedInitDiscardsBufferedMessage()
         throws Exception
@@ -239,7 +241,7 @@ public class UOVTest
         Signature sig = Signature.getInstance("UOV", "BCPQC");
         Signature verifier = Signature.getInstance("UOV", "BCPQC");
 
-        // an abandoned sign, then a refused initSign and a sign of msg: the result is a signature on msg alone
+        // an abandoned sign, then a refused initSign: the object refuses to go on, and a new init signs msg alone
         sig.initSign(kp.getPrivate(), new SecureRandom());
         sig.update(stale);
         try
@@ -251,6 +253,8 @@ public class UOVTest
         {
             // expected
         }
+        assertUpdateRefused(sig);
+        sig.initSign(kp.getPrivate(), new SecureRandom());
         sig.update(msg);
         byte[] s2 = sig.sign();
 
@@ -258,7 +262,7 @@ public class UOVTest
         verifier.update(msg);
         assertTrue("refused initSign kept the earlier update", verifier.verify(s2));
 
-        // an abandoned verify, then a refused initVerify and a verify of msg
+        // an abandoned verify, then a refused initVerify
         sig.initVerify(kp.getPublic());
         sig.update(stale);
         try
@@ -270,10 +274,12 @@ public class UOVTest
         {
             // expected
         }
+        assertUpdateRefused(sig);
+        sig.initVerify(kp.getPublic());
         sig.update(msg);
         assertTrue("refused initVerify kept the earlier update", sig.verify(s));
 
-        // an abandoned sign, then a refused initVerify: the object is still signing, and signs msg alone
+        // an abandoned sign, then a refused initVerify
         sig.initSign(kp.getPrivate(), new SecureRandom());
         sig.update(stale);
         try
@@ -285,12 +291,71 @@ public class UOVTest
         {
             // expected
         }
-        sig.update(msg);
-        byte[] s3 = sig.sign();
+        assertUpdateRefused(sig);
+    }
+
+    private void assertUpdateRefused(Signature sig)
+    {
+        try
+        {
+            sig.update(msg);
+            fail("update() accepted after a refused init");
+        }
+        catch (SignatureException e)
+        {
+            // expected
+        }
+    }
+
+    /**
+     * initSign(key) takes its randomness from the default source, not from the SecureRandom an earlier
+     * initSign(key, random) on the same object was given.
+     */
+    public void testInitSignWithoutRandomUsesDefaultSource()
+        throws Exception
+    {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("UOV", "BCPQC");
+
+        kpg.initialize(UOVParameterSpec.uov_Ip, new SecureRandom());
+
+        KeyPair kp = kpg.generateKeyPair();
+
+        CountingSecureRandom random = new CountingSecureRandom();
+        Signature signer = Signature.getInstance("UOV", "BCPQC");
+
+        signer.initSign(kp.getPrivate(), random);
+        signer.update(msg, 0, msg.length);
+        signer.sign();
+
+        assertTrue("initSign(key, random) did not draw from random", random.count > 0);
+
+        int count = random.count;
+
+        signer.initSign(kp.getPrivate());
+        signer.update(msg, 0, msg.length);
+
+        byte[] s = signer.sign();
+
+        assertEquals("initSign(key) drew from the SecureRandom of an earlier init", count, random.count);
+
+        Signature verifier = Signature.getInstance("UOV", "BCPQC");
 
         verifier.initVerify(kp.getPublic());
-        verifier.update(msg);
-        assertTrue("refused initVerify after initSign kept the earlier update", verifier.verify(s3));
+        verifier.update(msg, 0, msg.length);
+
+        assertTrue(verifier.verify(s));
+    }
+
+    private static class CountingSecureRandom
+        extends SecureRandom
+    {
+        int count;
+
+        public void nextBytes(byte[] bytes)
+        {
+            count++;
+            super.nextBytes(bytes);
+        }
     }
 
     /**

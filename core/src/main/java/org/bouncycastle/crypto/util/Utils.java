@@ -27,7 +27,6 @@ import org.bouncycastle.internal.asn1.iso.ISOIECObjectIdentifiers;
 import org.bouncycastle.internal.asn1.oiw.OIWObjectIdentifiers;
 import org.bouncycastle.pqc.crypto.falcon.FalconParameters;
 import org.bouncycastle.pqc.crypto.hqc.HQCParameters;
-import org.bouncycastle.pqc.crypto.mayo.MayoParameters;
 import org.bouncycastle.pqc.crypto.ntru.NTRUParameters;
 import org.bouncycastle.pqc.crypto.ntruplus.NTRUPlusParameters;
 import org.bouncycastle.pqc.crypto.ntruprime.NTRULPRimeParameters;
@@ -76,9 +75,6 @@ class Utils
 
     static final Map slhdsaOids = new HashMap<ASN1ObjectIdentifier, SLHDSAParameters>();
     static final Map slhdsaParams = new HashMap<SLHDSAParameters, ASN1ObjectIdentifier>();
-
-    static final Map mayoOids = new HashMap<ASN1ObjectIdentifier, MayoParameters>();
-    static final Map mayoParams = new HashMap<MayoParameters, ASN1ObjectIdentifier>();
 
     static final Map snovaOids = new HashMap<ASN1ObjectIdentifier, SnovaParameters>();
     static final Map snovaParams = new HashMap<SnovaParameters, ASN1ObjectIdentifier>();
@@ -314,105 +310,43 @@ class Utils
         slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, SLHDSAParameters.shake_256s_with_shake256);
         slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, SLHDSAParameters.shake_256f_with_shake256);
 
-        mayoOids.put(MayoParameters.mayo1, BCObjectIdentifiers.mayo1);
-        mayoOids.put(MayoParameters.mayo2, BCObjectIdentifiers.mayo2);
-        mayoOids.put(MayoParameters.mayo3, BCObjectIdentifiers.mayo3);
-        mayoOids.put(MayoParameters.mayo5, BCObjectIdentifiers.mayo5);
+        snovaOids.put(SnovaParameters.SNOVA_I_K, BCObjectIdentifiers.snova_I_K);
+        snovaOids.put(SnovaParameters.SNOVA_I_B, BCObjectIdentifiers.snova_I_B);
+        snovaOids.put(SnovaParameters.SNOVA_I_S, BCObjectIdentifiers.snova_I_S);
+        snovaOids.put(SnovaParameters.SNOVA_III_K, BCObjectIdentifiers.snova_III_K);
+        snovaOids.put(SnovaParameters.SNOVA_III_B, BCObjectIdentifiers.snova_III_B);
+        snovaOids.put(SnovaParameters.SNOVA_III_S, BCObjectIdentifiers.snova_III_S);
+        snovaOids.put(SnovaParameters.SNOVA_V_K, BCObjectIdentifiers.snova_V_K);
+        snovaOids.put(SnovaParameters.SNOVA_V_B, BCObjectIdentifiers.snova_V_B);
+        snovaOids.put(SnovaParameters.SNOVA_V_S, BCObjectIdentifiers.snova_V_S);
+        snovaOids.put(SnovaParameters.SNOVA_I_K_AES, BCObjectIdentifiers.snova_I_K_aes);
+        snovaOids.put(SnovaParameters.SNOVA_I_B_AES, BCObjectIdentifiers.snova_I_B_aes);
+        snovaOids.put(SnovaParameters.SNOVA_I_S_AES, BCObjectIdentifiers.snova_I_S_aes);
+        snovaOids.put(SnovaParameters.SNOVA_III_K_AES, BCObjectIdentifiers.snova_III_K_aes);
+        snovaOids.put(SnovaParameters.SNOVA_III_B_AES, BCObjectIdentifiers.snova_III_B_aes);
+        snovaOids.put(SnovaParameters.SNOVA_III_S_AES, BCObjectIdentifiers.snova_III_S_aes);
+        snovaOids.put(SnovaParameters.SNOVA_V_K_AES, BCObjectIdentifiers.snova_V_K_aes);
+        snovaOids.put(SnovaParameters.SNOVA_V_B_AES, BCObjectIdentifiers.snova_V_B_aes);
+        snovaOids.put(SnovaParameters.SNOVA_V_S_AES, BCObjectIdentifiers.snova_V_S_aes);
 
-        mayoParams.put(BCObjectIdentifiers.mayo1, MayoParameters.mayo1);
-        mayoParams.put(BCObjectIdentifiers.mayo2, MayoParameters.mayo2);
-        mayoParams.put(BCObjectIdentifiers.mayo3, MayoParameters.mayo3);
-        mayoParams.put(BCObjectIdentifiers.mayo5, MayoParameters.mayo5);
-
-        snovaOids.put(SnovaParameters.SNOVA_24_5_4_SSK, BCObjectIdentifiers.snova_24_5_4_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_4_ESK, BCObjectIdentifiers.snova_24_5_4_esk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_4_SHAKE_SSK, BCObjectIdentifiers.snova_24_5_4_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_4_SHAKE_ESK, BCObjectIdentifiers.snova_24_5_4_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_5_SSK, BCObjectIdentifiers.snova_24_5_5_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_5_ESK, BCObjectIdentifiers.snova_24_5_5_esk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_5_SHAKE_SSK, BCObjectIdentifiers.snova_24_5_5_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_24_5_5_SHAKE_ESK, BCObjectIdentifiers.snova_24_5_5_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_25_8_3_SSK, BCObjectIdentifiers.snova_25_8_3_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_25_8_3_ESK, BCObjectIdentifiers.snova_25_8_3_esk);
-        snovaOids.put(SnovaParameters.SNOVA_25_8_3_SHAKE_SSK, BCObjectIdentifiers.snova_25_8_3_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_25_8_3_SHAKE_ESK, BCObjectIdentifiers.snova_25_8_3_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_29_6_5_SSK, BCObjectIdentifiers.snova_29_6_5_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_29_6_5_ESK, BCObjectIdentifiers.snova_29_6_5_esk);
-        snovaOids.put(SnovaParameters.SNOVA_29_6_5_SHAKE_SSK, BCObjectIdentifiers.snova_29_6_5_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_29_6_5_SHAKE_ESK, BCObjectIdentifiers.snova_29_6_5_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_37_8_4_SSK, BCObjectIdentifiers.snova_37_8_4_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_37_8_4_ESK, BCObjectIdentifiers.snova_37_8_4_esk);
-        snovaOids.put(SnovaParameters.SNOVA_37_8_4_SHAKE_SSK, BCObjectIdentifiers.snova_37_8_4_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_37_8_4_SHAKE_ESK, BCObjectIdentifiers.snova_37_8_4_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_37_17_2_SSK, BCObjectIdentifiers.snova_37_17_2_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_37_17_2_ESK, BCObjectIdentifiers.snova_37_17_2_esk);
-        snovaOids.put(SnovaParameters.SNOVA_37_17_2_SHAKE_SSK, BCObjectIdentifiers.snova_37_17_2_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_37_17_2_SHAKE_ESK, BCObjectIdentifiers.snova_37_17_2_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_49_11_3_SSK, BCObjectIdentifiers.snova_49_11_3_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_49_11_3_ESK, BCObjectIdentifiers.snova_49_11_3_esk);
-        snovaOids.put(SnovaParameters.SNOVA_49_11_3_SHAKE_SSK, BCObjectIdentifiers.snova_49_11_3_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_49_11_3_SHAKE_ESK, BCObjectIdentifiers.snova_49_11_3_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_56_25_2_SSK, BCObjectIdentifiers.snova_56_25_2_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_56_25_2_ESK, BCObjectIdentifiers.snova_56_25_2_esk);
-        snovaOids.put(SnovaParameters.SNOVA_56_25_2_SHAKE_SSK, BCObjectIdentifiers.snova_56_25_2_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_56_25_2_SHAKE_ESK, BCObjectIdentifiers.snova_56_25_2_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_60_10_4_SSK, BCObjectIdentifiers.snova_60_10_4_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_60_10_4_ESK, BCObjectIdentifiers.snova_60_10_4_esk);
-        snovaOids.put(SnovaParameters.SNOVA_60_10_4_SHAKE_SSK, BCObjectIdentifiers.snova_60_10_4_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_60_10_4_SHAKE_ESK, BCObjectIdentifiers.snova_60_10_4_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_66_15_3_SSK, BCObjectIdentifiers.snova_66_15_3_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_66_15_3_ESK, BCObjectIdentifiers.snova_66_15_3_esk);
-        snovaOids.put(SnovaParameters.SNOVA_66_15_3_SHAKE_SSK, BCObjectIdentifiers.snova_66_15_3_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_66_15_3_SHAKE_ESK, BCObjectIdentifiers.snova_66_15_3_shake_esk);
-        snovaOids.put(SnovaParameters.SNOVA_75_33_2_SSK, BCObjectIdentifiers.snova_75_33_2_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_75_33_2_ESK, BCObjectIdentifiers.snova_75_33_2_esk);
-        snovaOids.put(SnovaParameters.SNOVA_75_33_2_SHAKE_SSK, BCObjectIdentifiers.snova_75_33_2_shake_ssk);
-        snovaOids.put(SnovaParameters.SNOVA_75_33_2_SHAKE_ESK, BCObjectIdentifiers.snova_75_33_2_shake_esk);
-
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_4_ssk, SnovaParameters.SNOVA_24_5_4_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_4_esk, SnovaParameters.SNOVA_24_5_4_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_4_shake_ssk, SnovaParameters.SNOVA_24_5_4_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_4_shake_esk, SnovaParameters.SNOVA_24_5_4_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_5_ssk, SnovaParameters.SNOVA_24_5_5_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_5_esk, SnovaParameters.SNOVA_24_5_5_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_5_shake_ssk, SnovaParameters.SNOVA_24_5_5_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_24_5_5_shake_esk, SnovaParameters.SNOVA_24_5_5_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_25_8_3_ssk, SnovaParameters.SNOVA_25_8_3_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_25_8_3_esk, SnovaParameters.SNOVA_25_8_3_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_25_8_3_shake_ssk, SnovaParameters.SNOVA_25_8_3_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_25_8_3_shake_esk, SnovaParameters.SNOVA_25_8_3_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_29_6_5_ssk, SnovaParameters.SNOVA_29_6_5_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_29_6_5_esk, SnovaParameters.SNOVA_29_6_5_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_29_6_5_shake_ssk, SnovaParameters.SNOVA_29_6_5_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_29_6_5_shake_esk, SnovaParameters.SNOVA_29_6_5_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_8_4_ssk, SnovaParameters.SNOVA_37_8_4_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_8_4_esk, SnovaParameters.SNOVA_37_8_4_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_8_4_shake_ssk, SnovaParameters.SNOVA_37_8_4_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_8_4_shake_esk, SnovaParameters.SNOVA_37_8_4_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_17_2_ssk, SnovaParameters.SNOVA_37_17_2_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_17_2_esk, SnovaParameters.SNOVA_37_17_2_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_17_2_shake_ssk, SnovaParameters.SNOVA_37_17_2_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_37_17_2_shake_esk, SnovaParameters.SNOVA_37_17_2_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_49_11_3_ssk, SnovaParameters.SNOVA_49_11_3_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_49_11_3_esk, SnovaParameters.SNOVA_49_11_3_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_49_11_3_shake_ssk, SnovaParameters.SNOVA_49_11_3_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_49_11_3_shake_esk, SnovaParameters.SNOVA_49_11_3_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_56_25_2_ssk, SnovaParameters.SNOVA_56_25_2_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_56_25_2_esk, SnovaParameters.SNOVA_56_25_2_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_56_25_2_shake_ssk, SnovaParameters.SNOVA_56_25_2_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_56_25_2_shake_esk, SnovaParameters.SNOVA_56_25_2_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_60_10_4_ssk, SnovaParameters.SNOVA_60_10_4_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_60_10_4_esk, SnovaParameters.SNOVA_60_10_4_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_60_10_4_shake_ssk, SnovaParameters.SNOVA_60_10_4_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_60_10_4_shake_esk, SnovaParameters.SNOVA_60_10_4_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_66_15_3_ssk, SnovaParameters.SNOVA_66_15_3_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_66_15_3_esk, SnovaParameters.SNOVA_66_15_3_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_66_15_3_shake_ssk, SnovaParameters.SNOVA_66_15_3_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_66_15_3_shake_esk, SnovaParameters.SNOVA_66_15_3_SHAKE_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_75_33_2_ssk, SnovaParameters.SNOVA_75_33_2_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_75_33_2_esk, SnovaParameters.SNOVA_75_33_2_ESK);
-        snovaParams.put(BCObjectIdentifiers.snova_75_33_2_shake_ssk, SnovaParameters.SNOVA_75_33_2_SHAKE_SSK);
-        snovaParams.put(BCObjectIdentifiers.snova_75_33_2_shake_esk, SnovaParameters.SNOVA_75_33_2_SHAKE_ESK);
+        snovaParams.put(BCObjectIdentifiers.snova_I_K, SnovaParameters.SNOVA_I_K);
+        snovaParams.put(BCObjectIdentifiers.snova_I_B, SnovaParameters.SNOVA_I_B);
+        snovaParams.put(BCObjectIdentifiers.snova_I_S, SnovaParameters.SNOVA_I_S);
+        snovaParams.put(BCObjectIdentifiers.snova_III_K, SnovaParameters.SNOVA_III_K);
+        snovaParams.put(BCObjectIdentifiers.snova_III_B, SnovaParameters.SNOVA_III_B);
+        snovaParams.put(BCObjectIdentifiers.snova_III_S, SnovaParameters.SNOVA_III_S);
+        snovaParams.put(BCObjectIdentifiers.snova_V_K, SnovaParameters.SNOVA_V_K);
+        snovaParams.put(BCObjectIdentifiers.snova_V_B, SnovaParameters.SNOVA_V_B);
+        snovaParams.put(BCObjectIdentifiers.snova_V_S, SnovaParameters.SNOVA_V_S);
+        snovaParams.put(BCObjectIdentifiers.snova_I_K_aes, SnovaParameters.SNOVA_I_K_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_I_B_aes, SnovaParameters.SNOVA_I_B_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_I_S_aes, SnovaParameters.SNOVA_I_S_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_III_K_aes, SnovaParameters.SNOVA_III_K_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_III_B_aes, SnovaParameters.SNOVA_III_B_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_III_S_aes, SnovaParameters.SNOVA_III_S_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_V_K_aes, SnovaParameters.SNOVA_V_K_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_V_B_aes, SnovaParameters.SNOVA_V_B_AES);
+        snovaParams.put(BCObjectIdentifiers.snova_V_S_aes, SnovaParameters.SNOVA_V_S_AES);
 
         ntruPlusParams.put(BCObjectIdentifiers.ntruplus768, NTRUPlusParameters.ntruplus_kem_768);
         ntruPlusParams.put(BCObjectIdentifiers.ntruplus864, NTRUPlusParameters.ntruplus_kem_864);
@@ -608,16 +542,6 @@ class Utils
         return (HQCParameters)hqcParams.get(oid);
     }
     
-    static ASN1ObjectIdentifier mayoOidLookup(MayoParameters params)
-    {
-        return (ASN1ObjectIdentifier)mayoOids.get(params);
-    }
-
-    static MayoParameters mayoParamsLookup(ASN1ObjectIdentifier oid)
-    {
-        return (MayoParameters)mayoParams.get(oid);
-    }
-
     static ASN1ObjectIdentifier snovaOidLookup(SnovaParameters params)
     {
         return (ASN1ObjectIdentifier)snovaOids.get(params);

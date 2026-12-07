@@ -78,6 +78,7 @@ public class RegressionTest
         new DedicatedX448KeyPairTest(),
 
         new LegacyEd25519KeyPairTest(),
+        new SecretKeyConsistencyTest(),
         new LegacyEd448KeyPairTest(),
         new LegacyX25519KeyPairTest(),
         new LegacyX448KeyPairTest(),
@@ -98,6 +99,8 @@ public class RegressionTest
         new PGPSignatureMergeTest(),
         new PGPRFC9980VectorTest(),
         new PGPRFC9980KeyPairTest(),
+        new PGPTextSignatureCanonicalizationTest(),
+        new PGPClearSignedBareCRTest(),
     };
 
     public static void main(String[] args)

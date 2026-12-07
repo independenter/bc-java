@@ -11,18 +11,19 @@ import java.security.spec.AlgorithmParameterSpec;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.params.ParametersWithRandom;
+import org.bouncycastle.jcajce.provider.asymmetric.util.BaseInitRandomSignature;
 import org.bouncycastle.jcajce.provider.util.SecurityExceptions;
 import org.bouncycastle.pqc.crypto.mqom.MQOMParameters;
 import org.bouncycastle.pqc.crypto.mqom.MQOMSigner;
 import org.bouncycastle.util.Strings;
 
 public class SignatureSpi
-        extends java.security.Signature
+        extends BaseInitRandomSignature
 {
     private final ByteArrayOutputStream bOut;
     private final MQOMSigner signer;
     private final MQOMParameters parameters;
-    private SecureRandom random;
+    private boolean initialised;
 
     protected SignatureSpi(MQOMSigner signer)
     {
@@ -43,7 +44,8 @@ public class SignatureSpi
     protected void engineInitVerify(PublicKey publicKey)
             throws InvalidKeyException
     {
-        bOut.reset();
+        // as in signInit
+        uninitialise();
 
         if (!(publicKey instanceof BCMQOMPublicKey))
         {
@@ -69,19 +71,14 @@ public class SignatureSpi
         }
 
         signer.init(false, key.getKeyParams());
+        initialised = true;
     }
 
-    protected void engineInitSign(PrivateKey privateKey, SecureRandom random)
+    protected void signInit(PrivateKey privateKey, SecureRandom random)
             throws InvalidKeyException
     {
-        this.random = random;
-        engineInitSign(privateKey);
-    }
-
-    protected void engineInitSign(PrivateKey privateKey)
-            throws InvalidKeyException
-    {
-        bOut.reset();
+        // Signature records an init only once it succeeds, so a refused one must not leave the old key usable
+        uninitialise();
 
         if (privateKey instanceof BCMQOMPrivateKey)
         {
@@ -105,6 +102,7 @@ public class SignatureSpi
             {
                 signer.init(true, param);
             }
+            initialised = true;
         }
         else
         {
@@ -112,21 +110,39 @@ public class SignatureSpi
         }
     }
 
+    private void uninitialise()
+    {
+        initialised = false;
+        bOut.reset();
+    }
+
+    private void checkInitialised()
+        throws SignatureException
+    {
+        if (!initialised)
+        {
+            throw new SignatureException("MQOM signature not initialised");
+        }
+    }
+
     protected void engineUpdate(byte b)
             throws SignatureException
     {
+        checkInitialised();
         bOut.write(b);
     }
 
     protected void engineUpdate(byte[] b, int off, int len)
             throws SignatureException
     {
+        checkInitialised();
         bOut.write(b, off, len);
     }
 
     protected byte[] engineSign()
             throws SignatureException
     {
+        checkInitialised();
         try
         {
             byte[] message = bOut.toByteArray();
@@ -142,6 +158,7 @@ public class SignatureSpi
     protected boolean engineVerify(byte[] sigBytes)
             throws SignatureException
     {
+        checkInitialised();
         byte[] message = bOut.toByteArray();
         bOut.reset();
         return signer.verifySignature(message, sigBytes);

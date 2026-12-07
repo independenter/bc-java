@@ -124,6 +124,7 @@ import org.bouncycastle.operator.DefaultSignatureAlgorithmIdentifierFinder;
 import org.bouncycastle.operator.DigestCalculator;
 import org.bouncycastle.operator.DigestCalculatorProvider;
 import org.bouncycastle.operator.OperatorCreationException;
+import org.bouncycastle.operator.RuntimeOperatorException;
 import org.bouncycastle.operator.bc.BcContentSignerBuilder;
 import org.bouncycastle.operator.bc.BcDigestCalculatorProvider;
 import org.bouncycastle.operator.bc.BcRSAContentSignerBuilder;
@@ -137,6 +138,7 @@ import org.bouncycastle.util.Pack;
 import org.bouncycastle.util.Store;
 import org.bouncycastle.util.Strings;
 import org.bouncycastle.util.encoders.Base64;
+import org.bouncycastle.util.encoders.Hex;
 import org.bouncycastle.util.io.Streams;
 import org.bouncycastle.util.io.pem.PemObject;
 import org.bouncycastle.util.io.pem.PemReader;
@@ -2322,6 +2324,85 @@ public class NewSignedDataTest
         assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(_origCert)));
     }
 
+    public void testAlgorithmProtectionIANAOid()
+        throws Exception
+    {
+        // the IANA registry OID on its own is checked like the RFC 6211 one
+        SignerInformation signer = signWithAlgorithmProtection(false, null);
+
+        assertNull(signer.getSignedAttributes().get(CMSAttributes.cmsAlgorithmProtect));
+        assertNotNull(signer.getSignedAttributes().get(CMSAttributes.cmsAlgorithmProtectIANA));
+        assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(_origCert)));
+
+        // ... so a mismatch under it is caught
+        signer = signWithAlgorithmProtection(false, new CMSAlgorithmProtection(
+            new AlgorithmIdentifier(NISTObjectIdentifiers.id_sha256), CMSAlgorithmProtection.SIGNATURE,
+            new AlgorithmIdentifier(X9ObjectIdentifiers.ecdsa_with_SHA256)));
+        try
+        {
+            signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(_origCert));
+            fail("IANA OID algorithm protection mismatch not detected");
+        }
+        catch (CMSException e)
+        {
+            assertEquals("CMS Algorithm Protection check failed for signatureAlgorithm", e.getMessage());
+        }
+
+        // both OIDs at once count as multiple instances of the one attribute
+        signer = signWithAlgorithmProtection(true, null);
+        try
+        {
+            signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(_origCert));
+            fail("both algorithm protection OIDs accepted");
+        }
+        catch (CMSException e)
+        {
+            assertEquals("The SignedAttributes in a SignerInfo MUST NOT include multiple instances of the cmsAlgorithmProtect attribute", e.getMessage());
+        }
+
+        // the generator still emits the RFC 6211 OID
+        CMSSignedDataGenerator gen = new CMSSignedDataGenerator();
+        gen.addSignerInfoGenerator(new JcaSimpleSignerInfoGeneratorBuilder().setProvider(BC)
+            .build("SHA256withRSA", _origKP.getPrivate(), _origCert));
+        signer = (SignerInformation)gen.generate(new CMSProcessableByteArray("Hello world!".getBytes()), true)
+            .getSignerInfos().getSigners().iterator().next();
+        assertNotNull(signer.getSignedAttributes().get(CMSAttributes.cmsAlgorithmProtect));
+        assertNull(signer.getSignedAttributes().get(CMSAttributes.cmsAlgorithmProtectIANA));
+    }
+
+    /**
+     * Sign with the algorithm protection attribute carried under the IANA registry OID, with the generator's own value
+     * unless ianaValue is given, keeping the RFC 6211 OID attribute as well if keepRfc6211 is set.
+     */
+    private SignerInformation signWithAlgorithmProtection(final boolean keepRfc6211, final CMSAlgorithmProtection ianaValue)
+        throws Exception
+    {
+        CMSSignedDataGenerator gen = new CMSSignedDataGenerator();
+
+        gen.addSignerInfoGenerator(new JcaSimpleSignerInfoGeneratorBuilder().setProvider(BC)
+            .setSignedAttributeGenerator(new CMSAttributeTableGenerator()
+            {
+                public AttributeTable getAttributes(Map parameters)
+                {
+                    AttributeTable table = new DefaultSignedAttributeTableGenerator().getAttributes(parameters);
+                    ASN1Encodable value = (ianaValue != null) ? ianaValue
+                        : table.get(CMSAttributes.cmsAlgorithmProtect).getAttrValues().getObjectAt(0);
+
+                    if (!keepRfc6211)
+                    {
+                        table = table.remove(CMSAttributes.cmsAlgorithmProtect);
+                    }
+
+                    return table.add(CMSAttributes.cmsAlgorithmProtectIANA, value);
+                }
+            })
+            .build("SHA256withRSA", _origKP.getPrivate(), _origCert));
+
+        CMSSignedData s = gen.generate(new CMSProcessableByteArray("Hello world!".getBytes()), true);
+
+        return (SignerInformation)new CMSSignedData(s.getEncoded()).getSignerInfos().getSigners().iterator().next();
+    }
+
     public void testSignerInformationExtension()
         throws Exception
     {
@@ -2895,6 +2976,43 @@ public class NewSignedDataTest
         throws Exception
     {
         encapsulatedTest(_signEcDsaKP, _signEcDsaCert, "SHA1withECDSA");
+    }
+
+    /**
+     * A signer whose ECDSA signature does not decode makes the JCA Signature throw SignatureException,
+     * which the verifier can only pass up unchecked; verify() reports it as the CMSException it declares.
+     */
+    public void testUndecodableECDSASignatureReported()
+        throws Exception
+    {
+        CMSSignedDataGenerator gen = new CMSSignedDataGenerator();
+        gen.addSignerInfoGenerator(new JcaSignerInfoGeneratorBuilder(
+            new JcaDigestCalculatorProviderBuilder().setProvider(BC).build())
+            .build(new JcaContentSignerBuilder("SHA256withECDSA").setProvider(BC).build(_signEcDsaKP.getPrivate()),
+                _signEcDsaCert));
+        gen.addCertificates(new JcaCertStore(Collections.singletonList(_signEcDsaCert)));
+        CMSSignedData signed = gen.generate(new CMSProcessableByteArray("Hello World!".getBytes()), true);
+
+        // the same message with the signer's signature replaced by a SEQUENCE holding only r
+        SignedData sd = SignedData.getInstance(signed.toASN1Structure().getContent());
+        SignerInfo info = SignerInfo.getInstance(sd.getSignerInfos().getObjectAt(0));
+        SignerInfo undecodable = new SignerInfo(info.getSID(), info.getDigestAlgorithm(), info.getAuthenticatedAttributes(),
+            info.getDigestEncryptionAlgorithm(), new DEROctetString(Hex.decode("3003020101")), info.getUnauthenticatedAttributes());
+        CMSSignedData tampered = new CMSSignedData(new ContentInfo(CMSObjectIdentifiers.signedData,
+            new SignedData(sd.getDigestAlgorithms(), sd.getEncapContentInfo(), sd.getCertificates(), sd.getCRLs(),
+                new DERSet(undecodable))));
+
+        SignerInformation signer = (SignerInformation)tampered.getSignerInfos().getSigners().iterator().next();
+        try
+        {
+            signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(_signEcDsaCert));
+            fail("undecodable signature verified");
+        }
+        catch (CMSException e)
+        {
+            assertTrue(e.getMessage().startsWith("unable to verify signature: "));
+            assertTrue(e.getCause() instanceof RuntimeOperatorException);
+        }
     }
 
     public void testECDSAEncapsulatedSubjectKeyID()
@@ -4799,12 +4917,41 @@ public class NewSignedDataTest
         assertTrue(newSignerInfoGen.getSignedAttributeTableGenerator() == signedAttrGen);
     }
 
+    /**
+     * github #1639: the contentHint signed attribute names an empty OBJECT IDENTIFIER as its content type.
+     * Under the org.bouncycastle.asn1.allow_wrong_oid_enc property the message parses, the identifier is
+     * read as the one empty identifier and re-encodes as received, so the signed attributes re-encode as
+     * signed and the signature verifies.
+     */
     public void testEU()
         throws Exception
     {
         System.setProperty("org.bouncycastle.asn1.allow_wrong_oid_enc", "true");
-        CMSSignedData cmsSignedData = new CMSSignedData(this.getInput("bc1639test.p7m"));
-        System.setProperty("org.bouncycastle.asn1.allow_wrong_oid_enc", "false");
+        try
+        {
+            CMSSignedData cmsSignedData = new CMSSignedData(this.getInput("bc1639test.p7m"));
+            Store certs = cmsSignedData.getCertificates();
+            Collection signers = cmsSignedData.getSignerInfos().getSigners();
+
+            assertEquals(1, signers.size());
+
+            SignerInformation signer = (SignerInformation)signers.iterator().next();
+
+            Attribute hint = signer.getSignedAttributes().get(PKCSObjectIdentifiers.id_aa_contentHint);
+            ASN1Sequence hints = ASN1Sequence.getInstance(hint.getAttrValues().getObjectAt(0));
+            ASN1ObjectIdentifier contentType = ASN1ObjectIdentifier.getInstance(hints.getObjectAt(hints.size() - 1));
+
+            assertEquals("", contentType.getId());
+            assertTrue(Arrays.areEqual(Hex.decode("0600"), contentType.getEncoded()));
+
+            X509CertificateHolder cert = (X509CertificateHolder)certs.getMatches(signer.getSID()).iterator().next();
+
+            assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(BC).build(cert)));
+        }
+        finally
+        {
+            System.setProperty("org.bouncycastle.asn1.allow_wrong_oid_enc", "false");
+        }
     }
     public void testMSPKCS7()
         throws Exception

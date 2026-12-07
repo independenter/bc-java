@@ -69,6 +69,7 @@ import org.bouncycastle.pqc.crypto.sphincs.SPHINCSPrivateKeyParameters;
 import org.bouncycastle.pqc.legacy.sphincsplus.SPHINCSPlusParameters;
 import org.bouncycastle.pqc.legacy.sphincsplus.SPHINCSPlusPrivateKeyParameters;
 import org.bouncycastle.util.Arrays;
+import org.bouncycastle.util.Exceptions;
 import org.bouncycastle.util.Pack;
 
 /**
@@ -269,6 +270,11 @@ public class PrivateKeyFactory
             byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePrivateKey()).getOctets();
             BIKEParameters bikeParams = Utils.bikeParamsLookup(algOID);
 
+            // h0 and h1 of R_BYTE each, then sigma of L_BYTE
+            if (keyEnc.length != 2 * bikeParams.getRByte() + bikeParams.getLByte())
+            {
+                throw new IllegalArgumentException("'encoding' has invalid length");
+            }
             byte[] h0 = Arrays.copyOfRange(keyEnc, 0, bikeParams.getRByte());
             byte[] h1 = Arrays.copyOfRange(keyEnc, bikeParams.getRByte(), 2 * bikeParams.getRByte());
             byte[] sigma = Arrays.copyOfRange(keyEnc, 2 * bikeParams.getRByte(), keyEnc.length);
@@ -281,10 +287,10 @@ public class PrivateKeyFactory
 
             return new HQCPrivateKeyParameters(hqcParams, keyEnc);
         }
-        else if (BCObjectIdentifiers.mayo1.equals(algOID)
-            || BCObjectIdentifiers.mayo2.equals(algOID)
-            || BCObjectIdentifiers.mayo3.equals(algOID)
-            || BCObjectIdentifiers.mayo5.equals(algOID))
+        else if (BCObjectIdentifiers.mayo_1_r3.equals(algOID)
+            || BCObjectIdentifiers.mayo_2_r3.equals(algOID)
+            || BCObjectIdentifiers.mayo_3_r3.equals(algOID)
+            || BCObjectIdentifiers.mayo_5_r3.equals(algOID))
         {
             byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePrivateKey()).getOctets();
             MayoParameters mayoParams = Utils.mayoParamsLookup(algOID);
@@ -294,7 +300,22 @@ public class PrivateKeyFactory
         {
             byte[] keyEnc = ASN1OctetString.getInstance(keyInfo.parsePrivateKey()).getOctets();
             SnovaParameters snovaParams = Utils.snovaParamsLookup(algOID);
-            return new SnovaPrivateKeyParameters(snovaParams, keyEnc);
+            SnovaPrivateKeyParameters snovaPriv = new SnovaPrivateKeyParameters(snovaParams, keyEnc);
+
+            // Signing takes the private key's hash of its public key on trust, so check it against the
+            // public key the seeds give: a key whose seeds or hash are altered, or that is read under the
+            // identifier of its twin (the set of the same lengths with the other public-key expansion),
+            // would otherwise sign signatures that do not verify. Deriving the public key takes about as
+            // long as generating a key pair.
+            try
+            {
+                snovaPriv.getPublicKeyParameters();
+            }
+            catch (IllegalStateException e)
+            {
+                throw Exceptions.illegalArgumentException("inconsistent " + snovaParams.getName() + " private key", e);
+            }
+            return snovaPriv;
         }
         else if (Utils.hawkParams.containsKey(algOID))
         {

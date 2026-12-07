@@ -11,18 +11,19 @@ import java.security.spec.AlgorithmParameterSpec;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.params.ParametersWithRandom;
+import org.bouncycastle.jcajce.provider.asymmetric.util.BaseInitRandomSignature;
 import org.bouncycastle.jcajce.provider.util.SecurityExceptions;
 import org.bouncycastle.pqc.crypto.snova.SnovaParameters;
 import org.bouncycastle.pqc.crypto.snova.SnovaSigner;
 import org.bouncycastle.util.Strings;
 
 public class SignatureSpi
-    extends java.security.Signature
+    extends BaseInitRandomSignature
 {
     private final ByteArrayOutputStream bOut;
     private final SnovaSigner signer;
-    private SecureRandom random;
     private final SnovaParameters parameters;
+    private boolean initialised;
 
     protected SignatureSpi(SnovaSigner signer)
     {
@@ -45,7 +46,8 @@ public class SignatureSpi
     protected void engineInitVerify(PublicKey publicKey)
         throws InvalidKeyException
     {
-        bOut.reset();
+        // as in signInit
+        uninitialise();
 
         if (!(publicKey instanceof BCSnovaPublicKey))
         {
@@ -71,19 +73,14 @@ public class SignatureSpi
         }
 
         signer.init(false, key.getKeyParams());
+        initialised = true;
     }
 
-    protected void engineInitSign(PrivateKey privateKey, SecureRandom random)
+    protected void signInit(PrivateKey privateKey, SecureRandom random)
         throws InvalidKeyException
     {
-        this.random = random;
-        engineInitSign(privateKey);
-    }
-
-    protected void engineInitSign(PrivateKey privateKey)
-        throws InvalidKeyException
-    {
-        bOut.reset();
+        // Signature records an init only once it succeeds, so a refused one must not leave the old key usable
+        uninitialise();
 
         if (privateKey instanceof BCSnovaPrivateKey)
         {
@@ -107,6 +104,7 @@ public class SignatureSpi
             {
                 signer.init(true, param);
             }
+            initialised = true;
         }
         else
         {
@@ -114,21 +112,39 @@ public class SignatureSpi
         }
     }
 
+    private void uninitialise()
+    {
+        initialised = false;
+        bOut.reset();
+    }
+
+    private void checkInitialised()
+        throws SignatureException
+    {
+        if (!initialised)
+        {
+            throw new SignatureException("Snova signature not initialised");
+        }
+    }
+
     protected void engineUpdate(byte b)
         throws SignatureException
     {
+        checkInitialised();
         bOut.write(b);
     }
 
     protected void engineUpdate(byte[] b, int off, int len)
         throws SignatureException
     {
+        checkInitialised();
         bOut.write(b, off, len);
     }
 
     protected byte[] engineSign()
         throws SignatureException
     {
+        checkInitialised();
         try
         {
             byte[] message = bOut.toByteArray();
@@ -146,6 +162,7 @@ public class SignatureSpi
     protected boolean engineVerify(byte[] sigBytes)
         throws SignatureException
     {
+        checkInitialised();
         byte[] message = bOut.toByteArray();
 
         bOut.reset();
@@ -172,7 +189,7 @@ public class SignatureSpi
      */
     protected Object engineGetParameter(String param)
     {
-        throw new UnsupportedOperationException("engineSetParameter unsupported");
+        throw new UnsupportedOperationException("engineGetParameter unsupported");
     }
 
     public static class Base
@@ -184,399 +201,165 @@ public class SignatureSpi
         }
     }
 
-    public static class SNOVA_24_5_4_SSK
+    public static class SNOVA_I_K
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_4_SSK()
+        public SNOVA_I_K()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_4_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_K);
         }
     }
 
-    public static class SNOVA_24_5_4_ESK
+    public static class SNOVA_I_B
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_4_ESK()
+        public SNOVA_I_B()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_4_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_B);
         }
     }
 
-    public static class SNOVA_24_5_4_SHAKE_ESK
+    public static class SNOVA_I_S
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_4_SHAKE_ESK()
+        public SNOVA_I_S()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_4_SHAKE_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_S);
         }
     }
 
-    public static class SNOVA_24_5_4_SHAKE_SSK
+    public static class SNOVA_III_K
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_4_SHAKE_SSK()
+        public SNOVA_III_K()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_4_SHAKE_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_K);
         }
     }
 
-    public static class SNOVA_24_5_5_SSK
+    public static class SNOVA_III_B
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_5_SSK()
+        public SNOVA_III_B()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_5_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_B);
         }
     }
 
-    public static class SNOVA_24_5_5_ESK
+    public static class SNOVA_III_S
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_5_ESK()
+        public SNOVA_III_S()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_5_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_S);
         }
     }
 
-    public static class SNOVA_24_5_5_SHAKE_ESK
+    public static class SNOVA_V_K
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_5_SHAKE_ESK()
+        public SNOVA_V_K()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_5_SHAKE_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_K);
         }
     }
 
-    public static class SNOVA_24_5_5_SHAKE_SSK
+    public static class SNOVA_V_B
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_24_5_5_SHAKE_SSK()
+        public SNOVA_V_B()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_24_5_5_SHAKE_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_B);
         }
     }
 
-    public static class SNOVA_25_8_3_SSK
+    public static class SNOVA_V_S
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_25_8_3_SSK()
+        public SNOVA_V_S()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_25_8_3_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_S);
         }
     }
 
-    public static class SNOVA_25_8_3_ESK
+    public static class SNOVA_I_K_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_25_8_3_ESK()
+        public SNOVA_I_K_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_25_8_3_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_K_AES);
         }
     }
 
-    public static class SNOVA_25_8_3_SHAKE_ESK
+    public static class SNOVA_I_B_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_25_8_3_SHAKE_ESK()
+        public SNOVA_I_B_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_25_8_3_SHAKE_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_B_AES);
         }
     }
 
-    public static class SNOVA_25_8_3_SHAKE_SSK
+    public static class SNOVA_I_S_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_25_8_3_SHAKE_SSK()
+        public SNOVA_I_S_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_25_8_3_SHAKE_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_I_S_AES);
         }
     }
 
-    public static class SNOVA_29_6_5_SSK
+    public static class SNOVA_III_K_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_29_6_5_SSK()
+        public SNOVA_III_K_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_29_6_5_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_K_AES);
         }
     }
 
-    public static class SNOVA_29_6_5_ESK
+    public static class SNOVA_III_B_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_29_6_5_ESK()
+        public SNOVA_III_B_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_29_6_5_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_B_AES);
         }
     }
 
-    public static class SNOVA_29_6_5_SHAKE_ESK
+    public static class SNOVA_III_S_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_29_6_5_SHAKE_ESK()
+        public SNOVA_III_S_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_29_6_5_SHAKE_ESK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_III_S_AES);
         }
     }
 
-    public static class SNOVA_29_6_5_SHAKE_SSK
+    public static class SNOVA_V_K_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_29_6_5_SHAKE_SSK()
+        public SNOVA_V_K_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_29_6_5_SHAKE_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_K_AES);
         }
     }
 
-    public static class SNOVA_37_8_4_SSK
+    public static class SNOVA_V_B_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_37_8_4_SSK()
+        public SNOVA_V_B_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_8_4_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_B_AES);
         }
     }
 
-    public static class SNOVA_37_8_4_ESK
+    public static class SNOVA_V_S_AES
         extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
     {
-        public SNOVA_37_8_4_ESK()
+        public SNOVA_V_S_AES()
         {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_8_4_ESK);
-        }
-    }
-
-    public static class SNOVA_37_8_4_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_8_4_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_8_4_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_37_8_4_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_8_4_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_8_4_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_37_17_2_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_17_2_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_17_2_SSK);
-        }
-    }
-
-    public static class SNOVA_37_17_2_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_17_2_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_17_2_ESK);
-        }
-    }
-
-    public static class SNOVA_37_17_2_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_17_2_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_17_2_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_37_17_2_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_37_17_2_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_37_17_2_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_49_11_3_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_49_11_3_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_49_11_3_SSK);
-        }
-    }
-
-    public static class SNOVA_49_11_3_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_49_11_3_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_49_11_3_ESK);
-        }
-    }
-
-    public static class SNOVA_49_11_3_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_49_11_3_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_49_11_3_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_49_11_3_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_49_11_3_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_49_11_3_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_56_25_2_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_56_25_2_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_56_25_2_SSK);
-        }
-    }
-
-    public static class SNOVA_56_25_2_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_56_25_2_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_56_25_2_ESK);
-        }
-    }
-
-    public static class SNOVA_56_25_2_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_56_25_2_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_56_25_2_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_56_25_2_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_56_25_2_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_56_25_2_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_60_10_4_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_60_10_4_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_60_10_4_SSK);
-        }
-    }
-
-    public static class SNOVA_60_10_4_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_60_10_4_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_60_10_4_ESK);
-        }
-    }
-
-    public static class SNOVA_60_10_4_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_60_10_4_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_60_10_4_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_60_10_4_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_60_10_4_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_60_10_4_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_66_15_3_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_66_15_3_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_66_15_3_SSK);
-        }
-    }
-
-    public static class SNOVA_66_15_3_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_66_15_3_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_66_15_3_ESK);
-        }
-    }
-
-    public static class SNOVA_66_15_3_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_66_15_3_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_66_15_3_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_66_15_3_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_66_15_3_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_66_15_3_SHAKE_SSK);
-        }
-    }
-
-    public static class SNOVA_75_33_2_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_75_33_2_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_75_33_2_SSK);
-        }
-    }
-
-    public static class SNOVA_75_33_2_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_75_33_2_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_75_33_2_ESK);
-        }
-    }
-
-    public static class SNOVA_75_33_2_SHAKE_ESK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_75_33_2_SHAKE_ESK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_75_33_2_SHAKE_ESK);
-        }
-    }
-
-    public static class SNOVA_75_33_2_SHAKE_SSK
-        extends org.bouncycastle.pqc.jcajce.provider.snova.SignatureSpi
-    {
-        public SNOVA_75_33_2_SHAKE_SSK()
-        {
-            super(new SnovaSigner(), SnovaParameters.SNOVA_75_33_2_SHAKE_SSK);
+            super(new SnovaSigner(), SnovaParameters.SNOVA_V_S_AES);
         }
     }
 }

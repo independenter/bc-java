@@ -78,6 +78,7 @@ public class AllTests
         suite.addTestSuite(MayoKeyPairGeneratorTest.class);
         suite.addTestSuite(MayoTest.class);
         suite.addTestSuite(SnovaTest.class);
+        suite.addTestSuite(LegacyRoundOidTest.class);
         suite.addTestSuite(SDitHTest.class);
         suite.addTestSuite(FaestTest.class);
         suite.addTestSuite(QRUOVTest.class);
@@ -88,9 +89,11 @@ public class AllTests
         suite.addTestSuite(AIMerTest.class);
         suite.addTestSuite(ParameterSpecRoundTripTest.class);
         suite.addTestSuite(NTRUPlusTest.class);
+        suite.addTestSuite(KEMKdfTest.class);
         suite.addTestSuite(NTRUPlusKeyPairGeneratorTest.class);
         suite.addTestSuite(SmaugTTest.class);
         suite.addTestSuite(KeyStoreTest.class);
+        suite.addTestSuite(PQCRefusedInitTest.class);
 
         return new BCTestSetup(suite);
     }

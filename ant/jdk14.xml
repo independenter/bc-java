@@ -145,6 +145,11 @@
             <fileset dir="core/src/test/java">
                 <exclude name="**/speedy/*.java"/>
                 <exclude name="**/hash2curve/**/*.java"/>
+                <!-- package-private BLS tests; BLS is excluded from this build -->
+                <exclude name="**/crypto/bls/**/*.java"/>
+                <!-- drives the PhotonBeetle/ISAP/Elephant/Sparkle engines this build excludes;
+                     not referenced by the jdk1.4 crypto RegressionTest overlay -->
+                <exclude name="**/crypto/test/AEADFailedDecryptionMacTest.java"/>
                 <exclude name="**/cavp/*.java"/>
                 <exclude name="**/i18n/**/*.java"/>
                 <exclude name="**/GeMSS*.java"/>
@@ -159,6 +164,7 @@
                 <exclude name="**/pqc/math/**/*.java"/>
                 <exclude name="**/pqc/gemss/*.java"/>
                 <exclude name="**/pqc/crypto/faest/**/*.java"/>
+                <exclude name="**/pqc/crypto/sqisign/**/*.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsCMCE.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsHawk.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsFaest.java"/>
@@ -169,9 +175,7 @@
                 <exclude name="**/pqc/crypto/test/AllTestsQRUOVAes.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsQRUOVCat5.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsQRUOVAesCat5.java"/>
-                <exclude name="**/pqc/crypto/test/AllTestsSnovaSSK.java"/>
-                <exclude name="**/pqc/crypto/test/AllTestsSnovaShake.java"/>
-                <exclude name="**/pqc/crypto/test/AllTestsSnovaShakeSSK.java"/>
+                <exclude name="**/pqc/crypto/test/AllTestsSnovaAes.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsMQOMCat3.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsMQOMCat5.java"/>
                 <exclude name="**/pqc/crypto/test/AllTestsSQIsign.java"/>
@@ -192,6 +196,8 @@
                 <exclude name="**/crypto/params/*Tests.java"/>
                 <exclude name="**/crypto/params/AllTests.java"/>
                 <exclude name="**/crypto/params/LMSVectorUtils.java"/>
+                <!-- test access to the XMSS parameter sets, which this build excludes -->
+                <exclude name="**/crypto/params/XMSSLegacyParameters.java"/>
                 <exclude name="**/pqc/**/LMS*.java"/>
                 <exclude name="**/pqc/**/HSS*.java"/>
                 <!-- uses the LMS/HSS and XMSS generators, which this build excludes -->
@@ -239,6 +245,8 @@
                 <exclude name="**/pkix/test/RevocationTest.java"/>
                 <exclude name="**/TimeStampTokenInfoUnitTest.java"/>
                 <exclude name="**/cms/test/AnnotatedKeyTest.java"/>
+                <!-- uses java.security.interfaces.ECPrivateKey (Java 5); the jdk1.4 cms AllTests overlay does not reference it -->
+                <exclude name="**/cms/test/KeyAgreeTokenKeyEnvelopedDataTest.java"/>
                 <exclude name="**/cms/test/GOSTR3410_2012_256CmsSignVerifyDetached.java"/>
                 <exclude name="**/cert/test/GOSTR3410_2012_256GenerateCertificate.java"/>
                 <exclude name="**/bouncycastle/cms/test/*AuthEnvelopedData*Test.java"/>
@@ -256,6 +264,7 @@
                 <exclude name="**/pkix/test/PKIXCertPathReviewerCrlReasonTest.java"/>
                 <exclude name="**/pkix/test/PKIXCertPathReviewerCrlScopeTest.java"/>
                 <exclude name="**/pkix/test/PKIXCertPathReviewerCrlDistPointTest.java"/>
+                <exclude name="**/pkix/test/PKIXCertPathReviewerCrlSelectionTest.java"/>
                 <exclude name="**/pkix/test/TrustAnchorNameConstraintsTest.java"/>
                 <!-- uses X509RevocationChecker from the excluded pkix/jcajce package; the jdk1.4 pkix AllTests overlay does not reference it -->
                 <exclude name="**/pkix/test/CrlReasonCodeTest.java"/>

@@ -15,6 +15,7 @@ module org.bouncycastle.provider
     opens org.bouncycastle.jcajce.provider.asymmetric.slhdsa to java.base;
     opens org.bouncycastle.jcajce.provider.asymmetric.xmss to java.base;
     opens org.bouncycastle.jcajce.provider.asymmetric.sm9 to java.base;
+    opens org.bouncycastle.jcajce.provider.asymmetric.xwing to java.base;
     opens org.bouncycastle.pqc.jcajce.provider.mqom to java.base;
     opens org.bouncycastle.pqc.jcajce.provider.uov to java.base;
     opens org.bouncycastle.pqc.jcajce.provider.lms to java.base;
@@ -29,6 +30,7 @@ module org.bouncycastle.provider
     opens org.bouncycastle.pqc.jcajce.provider.sqisign to java.base;
     opens org.bouncycastle.pqc.jcajce.provider.haetae to java.base;
     opens org.bouncycastle.pqc.jcajce.provider.aimer to java.base;
+    opens org.bouncycastle.pqc.jcajce.provider.smaugt to java.base;
 
     exports org.bouncycastle;
     exports org.bouncycastle.asn1;
@@ -121,11 +123,15 @@ module org.bouncycastle.provider
     exports org.bouncycastle.jcajce.provider.asymmetric.sm9;
     exports org.bouncycastle.jcajce.provider.asymmetric.util;
     exports org.bouncycastle.jcajce.provider.asymmetric.x509;
+    exports org.bouncycastle.jcajce.provider.asymmetric.xwing;
     exports org.bouncycastle.jcajce.provider.config;
     exports org.bouncycastle.jcajce.provider.digest;
     exports org.bouncycastle.jcajce.provider.drbg;
     exports org.bouncycastle.jcajce.provider.kdf;
     exports org.bouncycastle.jcajce.provider.kdf.hkdf;
+    exports org.bouncycastle.jcajce.provider.kdf.kbkdf;
+    exports org.bouncycastle.jcajce.provider.kdf.kmac;
+    exports org.bouncycastle.jcajce.provider.kdf.onestep;
     exports org.bouncycastle.jcajce.provider.kdf.pbkdf2;
     exports org.bouncycastle.jcajce.provider.kdf.scrypt;
     exports org.bouncycastle.jcajce.provider.keystore;
@@ -154,6 +160,7 @@ module org.bouncycastle.provider
     exports org.bouncycastle.math.ec.endo;
     exports org.bouncycastle.math.ec.rfc7748;
     exports org.bouncycastle.math.ec.rfc8032;
+    exports org.bouncycastle.math.ec.rfc9380;
     exports org.bouncycastle.math.ec.sm9;
     exports org.bouncycastle.math.ec.tools;
     exports org.bouncycastle.math.field;
@@ -207,6 +214,7 @@ module org.bouncycastle.provider
     exports org.bouncycastle.pqc.jcajce.provider.haetae;
     exports org.bouncycastle.pqc.jcajce.provider.aimer;
     exports org.bouncycastle.pqc.jcajce.provider.qruov;
+    exports org.bouncycastle.pqc.jcajce.provider.smaugt;
     exports org.bouncycastle.pqc.jcajce.provider.sphincs;
     exports org.bouncycastle.pqc.jcajce.provider.sqisign;
     exports org.bouncycastle.pqc.jcajce.provider.util;
